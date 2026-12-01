@@ -29,7 +29,11 @@ for (const document of documents) {
   });
   const source = readFileSync(document.input, 'utf8')
     .replaceAll('](功能与场景指南.md)', '](index.html)')
-    .replaceAll('](使用手册.md)', '](manual.html)');
+    .replaceAll('](使用手册.md)', '](manual.html)')
+    .replace(/!\[([^\]]*)\]\(docs\/images\/(setup-check|delivery-check)\.png\)/g, (_match, alt, name) => {
+      const image = readFileSync(new URL(`../docs/images/${name}.png`, import.meta.url));
+      return `![${alt}](data:image/png;base64,${image.toString('base64')})`;
+    });
   const firstHeading = marked.lexer(source).find(token => token.type === 'heading' && token.depth === 1);
   const article = marked.parse(source);
   const navigation = documents.map(item => `<a href="${item.output}"${item === document ? ' aria-current="page"' : ''}>${item.title}</a>`).join('');

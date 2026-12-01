@@ -61,6 +61,12 @@ try {
   await page.getByRole('link', { name: '接入检查', exact: true }).first().click();
   await page.getByRole('heading', { name: '接入检查' }).waitFor();
   const checkList = page.locator('section[aria-labelledby="setup-check-title"] ul');
+  const githubStatus = await (await page.request.get(`${origin}/web/github/status`)).json();
+  if (githubStatus.reason === 'missing_config' && githubStatus.diagnostics?.githubAppConfigured !== true) {
+    await checkList.getByText('node scripts/github-app-setup.mjs', { exact: true }).waitFor();
+    if (!await checkList.locator('a[href="http://127.0.0.1:4113/"]').count() ||
+        !await checkList.locator('a[href$="manual.html#section-1"]').count()) throw new Error('Missing GitHub App setup instructions');
+  }
   for (const section of ['repositories', 'intake', 'models', 'factory']) {
     if (!await checkList.locator(`a[href="/factories/${project.id}/settings/${section}"]`).count()) {
       throw new Error(`Missing direct setup action for ${section}`);

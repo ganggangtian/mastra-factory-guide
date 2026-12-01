@@ -40,3 +40,4 @@ th { color: var(--ink); background: var(--page); }
   th, td { padding: .4rem .35rem; }
 }
 @media print { .mast, aside, .return, .anchor, .skip { display: none; } .spread { display: block; margin: 0; width: 100%; } main { padding: 0; border: 0; } body { background: white; } tr { break-inside: avoid; } }
+article img { display: block; max-width: 100%; height: auto; margin: 1rem 0; }
