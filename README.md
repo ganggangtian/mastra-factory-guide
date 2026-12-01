@@ -16,4 +16,6 @@
 4. 在教学仓库另一个终端运行 `npm run demo:seed`，使用本仓库 `.runtime/demo-account.json` 中的本机凭据登录。再运行 `npm run demo:run` 验证卡片和本地 Git 演练。`BOOKSTORE_PATH` 可指定星河书店检出目录。
 5. `npm run ui:check` 检查本地演练界面，`npm run docs:check-live` 检查线上书店和教学网站。浏览器检查需要 Playwright Chromium，或配置 `FACTORY_BROWSER_PATH` 指向已安装的 Chromium。
 
+若沿用拆分前的本地演示账户，将旧工作目录的 `.runtime/demo-account.json` 安全复制到本教学仓库的同名忽略目录，以继续使用原密码。真实交付示例可运行 `npm run demo:github`，它使用相邻工作台仓库的通用追踪命令。
+
 真实仓库、模型和 GitHub App 的配置写在工作台环境中，教学环境只存练习账户和测试产物。

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -160,41 +162,17 @@ if (process.argv.includes('--run')) {
 }
 
 if (process.argv.includes('--github')) {
-  const repo = 'ganggangtian/mastra-factory-bookstore-demo';
-  async function github(path) {
-    const response = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
-      headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) throw new Error(`GitHub ${path}: HTTP ${response.status}`);
-    return response.json();
-  }
-  const [issue, pull] = await Promise.all([github('issues/1'), github('pulls/2')]);
-  const preview = 'https://ganggangtian.github.io/mastra-factory-bookstore-demo/';
-  const deployed = await fetch(preview, { signal: AbortSignal.timeout(12000) });
-  if (issue.state !== 'closed' || !pull.merged || !deployed.ok || !(await deployed.text()).includes('id="category"')) {
-    throw new Error('The GitHub issue, merge, and published feature must all be verified before updating the demo card.');
-  }
-  const card = (await listCards()).find(item => item.title === issue.title);
-  if (!card) throw new Error('The bookstore classification card is missing.');
-  const description = [
-    '这里记录的是已上线的书目分类功能。搜索关键词和分类可以同时使用，清除两项恢复全部书目。',
-    `[真实 GitHub 工单 #1](${issue.html_url}) · [已合并 PR #2](${pull.html_url}) · [打开线上预览](${preview})`,
-    `合并提交：${pull.merge_commit_sha}`,
-    '这张卡片从已核对的 GitHub 结果回填。可在 PR 的 Checks 页查看真实 CI 输出。',
-  ].join('\n\n');
-  let tracked = card;
-  if (card.description !== description) {
-    await request(`/web/factory/work-items/${card.id}`, { method: 'PATCH', body: { description } });
-    tracked = (await listCards()).find(item => item.id === card.id);
-  }
-  const start = stages.findIndex(stage => tracked.stages.includes(stage.id));
-  if (start < 0) throw new Error('The GitHub demo card has an unknown stage.');
-  for (const stage of stages.slice(start + 1)) {
-    tracked = await moveCard(tracked, stage.id, `按已核验的 GitHub Issue、PR 与发布结果更新 · ${stage.name}`);
-  }
-  writeFileSync('.runtime/github-demo.json', JSON.stringify({
-    issue: issue.html_url, pull: pull.html_url, mergeCommit: pull.merge_commit_sha, preview, cardId: tracked.id,
-  }, null, 2));
+  const card = (await listCards()).find(item => item.title === '给书目增加分类筛选');
+  if (!card) throw new Error('The classification exercise card is missing.');
+  const tracker = resolve(process.env.FACTORY_PATH || '../mastra-factory', 'scripts/track-delivery.mjs');
+  if (!existsSync(tracker)) throw new Error('Set FACTORY_PATH to your Factory product checkout.');
+  execFileSync(process.execPath, [
+    tracker, '--project', project.id, '--card', card.id,
+    '--source', 'https://github.com/ganggangtian/mastra-factory-bookstore-demo/issues/1',
+  ], {
+    stdio: 'inherit',
+    env: { ...process.env, FACTORY_TRACK_EMAIL: account.email, FACTORY_TRACK_PASSWORD: account.password },
+  });
 }
 
 const cards = await listCards();
