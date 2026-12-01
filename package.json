@@ -1,0 +1,22 @@
+{
+  "name": "mastra-factory-guide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "docs:build": "node scripts/build-handbook.mjs",
+    "docs:check-live": "node scripts/check-bookstore.mjs",
+    "demo:model": "node scripts/serve-model.mjs",
+    "demo:seed": "node --env-file=.env scripts/demo.mjs",
+    "demo:run": "node --env-file=.env scripts/demo.mjs --run",
+    "demo:github": "node --env-file=.env scripts/demo.mjs --github",
+    "ui:check": "node --env-file=.env scripts/check-ui.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.0",
+    "playwright-core": "1.65.1"
+  }
+}
