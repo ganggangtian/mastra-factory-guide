@@ -1,7 +1,7 @@
 # Mastra Factory 学习中心
 
 - [手机与桌面网页版](https://ganggangtian.github.io/mastra-factory-guide/)
-- [八步操作手册](使用手册.md) · [功能与场景指南](功能与场景指南.md)
+- [从零开始的操作手册](使用手册.md) · [功能与场景指南](功能与场景指南.md)
 - [Factory 中文工作台](https://github.com/ganggangtian/mastra-factory) · [星河书店](https://github.com/ganggangtian/mastra-factory-bookstore-demo)
 
 ## 编辑和发布手册
