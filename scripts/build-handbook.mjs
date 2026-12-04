@@ -6,7 +6,7 @@ const target = process.argv[2] ?? 'dist';
 mkdirSync(target, { recursive: true });
 const documents = [
   { input: '功能与场景指南.md', output: 'index.html', title: '功能与场景' },
-  { input: '使用手册.md', output: 'manual.html', title: '操作使用手册' },
+  { input: '使用手册.md', output: 'manual.html', title: '操作使用手册', includeSubsections: true },
 ];
 const escape = value => value.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -37,8 +37,20 @@ for (const document of documents) {
   const firstHeading = marked.lexer(source).find(token => token.type === 'heading' && token.depth === 1);
   const article = marked.parse(source);
   const navigation = documents.map(item => `<a href="${item.output}"${item === document ? ' aria-current="page"' : ''}>${item.title}</a>`).join('');
-  const toc = headings.filter(item => item.depth === 2).map(item => `<li><a href="#${item.id}">${escape(item.text)}</a></li>`).join('');
-  const tocAttributes = document.output === 'manual.html' ? ' style="list-style:none;padding-inline-start:0"' : '';
+  const chapters = [];
+  for (const heading of headings) {
+    if (heading.depth === 2) {
+      chapters.push({ ...heading, children: [] });
+    } else if (document.includeSubsections && heading.depth === 3 && chapters.length > 0) {
+      chapters.at(-1).children.push(heading);
+    }
+  }
+  const headingLink = heading => `<a href="#${heading.id}">${escape(heading.text)}</a>`;
+  const toc = chapters.map(chapter => {
+    const subsections = chapter.children.map(heading => `<li>${headingLink(heading)}</li>`).join('');
+    return `<li>${headingLink(chapter)}${subsections ? `<ul>${subsections}</ul>` : ''}</li>`;
+  }).join('');
+  const tocAttributes = document.includeSubsections ? ' class="manual-toc"' : '';
   const html = `<!doctype html>
 <html lang="zh-CN">
 <head>

@@ -51,9 +51,9 @@ try {
   await inspect('factoryLanding');
 
   const projects = await (await page.request.get(`${origin}/web/factory/projects`)).json();
-  const project = projects.projects.find(item => item.name === '星河书店 · 研发演示');
   const board = new URL(page.url()).pathname;
-  if (board !== `/factories/${project.id}/boards/bookstore-demo`) throw new Error('Unexpected demo landing');
+  const project = projects.projects.find(item => board === `/factories/${item.id}/boards/bookstore-demo`);
+  if (!project) throw new Error('Unexpected demo landing');
   await resume.click();
   await page.waitForURL(url => url.pathname === resumePath || url.pathname.startsWith(resumePath + '/'));
   await inspect('resumeRehearsal');

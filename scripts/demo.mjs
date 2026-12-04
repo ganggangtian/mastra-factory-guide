@@ -43,8 +43,18 @@ if (!auth.authenticated) throw new Error('Demo sign-in did not produce an authen
 
 const projectName = '星河书店 · 研发演示';
 const projectsPath = '/web/factory/projects';
+const boardKey = 'bookstore-demo';
 const { result: projects } = await request(projectsPath);
 let project = projects.projects.find(item => item.name === projectName);
+if (!project && projects.projects.length > 0) {
+  const matches = [];
+  for (const candidate of projects.projects) {
+    const { result } = await request(`${projectsPath}/${candidate.id}/boards`);
+    if (result.boards.some(board => board.id === boardKey || board.key === boardKey)) matches.push(candidate);
+  }
+  if (matches.length > 1) throw new Error('More than one workbench contains the bookstore demo board.');
+  project = matches[0];
+}
 if (!project) {
   const { result } = await request(projectsPath, { method: 'POST', body: { name: projectName } });
   project = result.project;
@@ -76,7 +86,6 @@ if (!response.ok || !modelTranscript.includes('三体') || !modelTranscript.incl
 }
 const modelCheck = { registeredInFactory: true, streamedChineseReply: true };
 
-const boardKey = 'bookstore-demo';
 const stages = [
   { id: 'intake', name: '待处理', kind: 'resting', nextPhases: ['planning'] },
   { id: 'planning', name: '方案确认', kind: 'resting', nextPhases: ['building'] },
